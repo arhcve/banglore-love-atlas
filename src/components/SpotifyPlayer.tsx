@@ -202,7 +202,11 @@ export function SpotifyPlayer() {
       </div>
 
       <div className="atlas-audio-now">
-        <div className="album-label">channel <b>ORANGE</b></div>
+        <svg className="atlas-wave" aria-hidden="true" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          {[5, 15, 23, 11, 18, 6].map((height, i) => (
+            <path key={i} d={`M${3 + i * 4} ${13 - height / 2}v${height}`} />
+          ))}
+        </svg>
         <div className="atlas-audio-artist" title={track.artist}>{track.artist}</div>
         <div className="atlas-audio-title" title={`${track.title} — ${track.artist}`}>
           {track.title}
@@ -224,7 +228,7 @@ export function SpotifyPlayer() {
               } as React.CSSProperties
             }
           />
-          <span className="atlas-audio-duration">{formatTime(duration)}</span>
+          <span className="atlas-audio-duration"> / {formatTime(duration)}</span>
         </div>
       </div>
     </section>
@@ -248,28 +252,32 @@ const discStyles = `
   z-index: 1000;
   right: max(20px, env(safe-area-inset-right));
   bottom: max(22px, env(safe-area-inset-bottom));
-  width: min(268px, 100vw - 32px);
-  display: grid;
-  grid-template-columns: 68px minmax(0,1fr);
-  grid-template-rows: 68px 26px 36px;
-  gap: 2px 14px;
-  padding: 15px 17px 10px;
-  border-radius: 30px;
-  background: linear-gradient(145deg, #ffffff20, #dceeff05 48%, #ffffff10), #09101e50;
-  -webkit-backdrop-filter: blur(19px) saturate(165%);
-  backdrop-filter: blur(19px) saturate(165%);
-  box-shadow: inset 0 1px 1px #ffffff59, inset 0 0 0 1px #ffffff22, 0 8px 28px #0003;
+  width: min(clamp(184px, 18vw, 234px), 54svh);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 19%;
+  corner-shape: superellipse(1.25);
+  background: linear-gradient(155deg, #ffffff24, #adbed507 58%, #e9efff13), #11161e59;
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: inset 0 1px 1px #ffffff52, inset 0 0 0 1px #ffffff21, 0 8px 28px #0003;
   color: #fff;
-  font: 500 13px/1.25 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  text-shadow: 0 1px 4px #0006;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
 }
 .atlas-audio-disc {
-  position: relative;
-  grid-area: 1 / 1;
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  top: -49%;
+  left: 0;
   overflow: hidden;
   border-radius: 50%;
   background: #ff7815;
-  box-shadow: 0 3px 10px #0004, 0 0 0 1px #fff4;
+  box-shadow: 0 1px 1px #fff5, 0 6cqw 10cqw #0004;
   animation: disc-spin 24s linear infinite paused;
 }
 .atlas-audio-disc img { width: 100%; height: 100%; object-fit: cover; }
@@ -278,53 +286,78 @@ const discStyles = `
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(circle, #161a20 8%, #ffefdc 9%, #b8a693 12%, #fff8 16%, transparent 17%),
-    repeating-radial-gradient(circle, transparent 0 2px, #ffffff12 3px),
+  background: radial-gradient(circle, #cccbca 8.5%, #f6f4f2 9%, #d9d5dd 10%, #959ba9 10.5% 17%, #fff9 17.5%, #39251770 18%, #ffed9677 20%, transparent 20.5%),
+    repeating-radial-gradient(circle, transparent 0 2px, #ffffff0a 3px),
     conic-gradient(#fff0, #fff4, #fff0 28%, #0001, #fff3, #fff0);
 }
-@keyframes disc-spin { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: no-preference) {
-  .disc-player[data-playing="true"] .atlas-audio-disc { animation-play-state: running; }
-}
-.atlas-audio-now { display: contents; }
-.album-label, .atlas-audio-title, .atlas-audio-artist {
-  grid-area: 1 / 2;
-  align-self: center;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.album-label { align-self: start; font-size: 11px; letter-spacing: .02em; color: #ffb777; }
-.album-label b { font-size: 10px; letter-spacing: .08em; }
-.atlas-audio-title { font-size: 16px; font-weight: 650; letter-spacing: -.025em; }
-.atlas-audio-artist { align-self: end; color: #fffd; }
-.atlas-audio-controls { grid-area: 3 / 1 / 4 / 3; display: flex; justify-content: center; gap: 12px; }
-.atlas-audio-btn { display: grid; place-items: center; width: 44px; height: 38px; border-radius: 20px; cursor: pointer; }
-.atlas-audio-btn svg { width: 22px; height: 22px; }
-.atlas-audio-btn-main svg { width: 29px; height: 29px; }
-.atlas-audio-btn:enabled:hover { background: #fff2; }
-.atlas-audio-btn:disabled { opacity: .5; cursor: default; }
-.atlas-audio-timeline {
-  grid-area: 2 / 1 / 3 / 3;
+.atlas-audio-controls {
+  position: absolute;
+  inset: 0 0 49%;
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: #fffd;
+  justify-content: center;
+  padding-top: 7%;
+  opacity: 0;
+  transition: opacity .18s ease;
 }
+.disc-player:hover .atlas-audio-controls, .atlas-audio-controls:focus-within { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .atlas-audio-controls { opacity: 1; } }
+.atlas-audio-btn {
+  display: grid;
+  place-items: center;
+  width: 24cqw;
+  height: 44px;
+  cursor: pointer;
+  background: #19191c70;
+  color: white;
+}
+.atlas-audio-btn:first-child { border-radius: 24px 0 0 24px; }
+.atlas-audio-btn:last-child { border-radius: 0 24px 24px 0; }
+.atlas-audio-btn:enabled:hover { background: #16161ac0; }
+.atlas-audio-btn:disabled { opacity: .5; cursor: default; }
+.atlas-audio-now { font-size: 5.9cqw; line-height: 1.25; }
+.atlas-wave, .atlas-audio-artist, .atlas-audio-title, .atlas-audio-timeline {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.atlas-wave { top: 59.5%; width: 6.3%; color: #fffa; }
+.atlas-audio-artist, .atlas-audio-title {
+  width: 92%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atlas-audio-artist { top: 67.7%; color: #fffb; }
+.atlas-audio-title { top: 75.9%; font-weight: 500; }
+.atlas-audio-timeline { top: 87.5%; width: 100%; }
+.atlas-audio-duration { color: #fffa; }
 .atlas-audio-timeline input {
-  flex: 1;
-  min-width: 0;
-  height: 24px;
+  position: absolute;
+  left: 50%;
+  top: -2.8cqw;
+  transform: translate(-50%, -50%);
+  width: 34%;
+  height: 23px;
   appearance: none;
-  background: linear-gradient(to right, #ffa75a var(--atlas-audio-progress), #fff4 0) center / 100% 3px no-repeat;
+  background: linear-gradient(to right, #fff var(--atlas-audio-progress), #fff5 0) center / 100% 2px no-repeat;
+  background-size: 28% 2px;
+  transition: background-size .18s ease;
   cursor: pointer;
 }
-.atlas-audio-timeline input::-webkit-slider-thumb { appearance: none; width: 7px; height: 7px; border-radius: 50%; background: white; }
-.atlas-audio-timeline input::-moz-range-thumb { width: 7px; height: 7px; border: 0; border-radius: 50%; background: white; }
-@media (max-width: 510px) {
-  .disc-player { right: 14px; bottom: calc(122px + env(safe-area-inset-bottom)); width: min(238px, 100vw - 28px); }
-  .atlas-audio-title { font-size: 14px; }
+.disc-player:hover input, .disc-player input:focus, .disc-player input:active { background-size: 100% 2px; }
+.atlas-audio-timeline input::-webkit-slider-thumb { appearance: none; width: 1px; height: 2px; }
+.atlas-audio-timeline input::-moz-range-thumb { width: 1px; height: 2px; border: 0; }
+@keyframes disc-spin { to { transform: rotate(1turn); } }
+@keyframes wave-pulse { to { transform: scaleY(.36); } }
+@media (prefers-reduced-motion: no-preference) {
+  .disc-player[data-playing="true"] .atlas-audio-disc { animation-play-state: running; }
+  .disc-player[data-playing="true"] .atlas-wave path { transform-origin: center; animation: wave-pulse .45s ease-in-out infinite alternate; }
+  .atlas-wave path:nth-child(even) { animation-delay: -.3s !important; }
+}
+@media (max-width: 420px) {
+  .disc-player { right: 12px; width: min(46vw, 184px, 54svh); }
+  .title-block { left: 12px; max-width: 45vw; }
+  .title-place, .title-city { font-size: 11px; letter-spacing: .14em; }
 }
 `;
